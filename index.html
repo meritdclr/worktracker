@@ -59,6 +59,11 @@ button{cursor:pointer;}
 .form-label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase;}
 .form-input{width:100%;padding:14px 16px;background:rgba(255,255,255,.06);border:1.5px solid var(--border);border-radius:var(--radius2);color:var(--text);font-size:15px;transition:var(--trans);outline:none;}
 .form-input:focus{border-color:var(--blue);background:rgba(59,130,246,.08);box-shadow:0 0 0 4px rgba(59,130,246,.12);}
+.password-wrap{position:relative;}
+.password-wrap .form-input{padding-right:46px;}
+.pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:none;background:none;color:var(--text2);display:flex;align-items:center;justify-content:center;border-radius:8px;transition:var(--trans);}
+.pw-toggle:hover{color:var(--text);background:rgba(255,255,255,.08);}
+.pw-toggle svg{width:19px;height:19px;}
 .remember-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer;user-select:none;}
 .remember-row input{width:18px;height:18px;accent-color:var(--blue);cursor:pointer;}
 .remember-row span{font-size:13px;color:var(--text2);}
@@ -283,7 +288,14 @@ button{cursor:pointer;}
     </div>
     <div class="form-group">
       <label class="form-label" data-i18n="passwordLabel">Password</label>
-      <input class="form-input" type="password" id="loginPass" data-i18n-ph="passwordPlaceholder" placeholder="Enter your password" autocomplete="current-password"/>
+      <div class="password-wrap">
+        <input class="form-input" type="password" id="loginPass" data-i18n-ph="passwordPlaceholder" placeholder="Enter your password" autocomplete="current-password"/>
+        <button type="button" class="pw-toggle" onclick="togglePasswordVisibility()" id="pwToggleBtn" aria-label="Show password">
+          <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
     </div>
     <label class="remember-row">
       <input type="checkbox" id="rememberMe"/>
@@ -1043,6 +1055,23 @@ function logout(){
 // ════════════════════════════════════════════
 //  HELPERS
 // ════════════════════════════════════════════
+function togglePasswordVisibility(){
+  const input = document.getElementById('loginPass');
+  const btn   = document.getElementById('pwToggleBtn');
+  const icon  = document.getElementById('eyeIcon');
+  const showing = input.type === 'text';
+
+  if(showing){
+    input.type = 'password';
+    icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    btn.setAttribute('aria-label', 'Show password');
+  } else {
+    input.type = 'text';
+    icon.innerHTML = '<path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a18.5 18.5 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    btn.setAttribute('aria-label', 'Hide password');
+  }
+}
+
 function showLoader(v){ document.getElementById('loader').classList.toggle('show', v); }
 function showToast(msg){
   const el = document.getElementById('toast');

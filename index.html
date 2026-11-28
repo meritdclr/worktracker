@@ -86,12 +86,12 @@
 
             <!-- Connection Mode Pill -->
             <div class="bg-slate-50 border-b border-slate-100 px-6 py-2.5 flex items-center justify-between text-xs">
-                <span id="login-mode-badge" class="inline-flex items-center gap-1.5 font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    Local Demo Mode
+                <span id="login-mode-badge" class="inline-flex items-center gap-1.5 font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Supabase Cloud Connected
                 </span>
                 <button type="button" onclick="openConfigModal()" class="text-slate-600 hover:text-emerald-600 font-semibold flex items-center gap-1 transition">
-                    <i class="fa-solid fa-database"></i> Connect Supabase
+                    <i class="fa-solid fa-database"></i> Cloud Info
                 </button>
             </div>
 
@@ -103,7 +103,7 @@
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                             <i class="fa-solid fa-envelope"></i>
                         </span>
-                        <input type="email" id="login-email" required placeholder="admin@meritclearance.com"
+                        <input type="email" id="login-email" required placeholder="meritdclr@gmail.com"
                             class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                     </div>
                 </div>
@@ -133,8 +133,8 @@
                     <span>Sign In to Dashboard</span>
                 </button>
 
-                <!-- Quick Demo Login Helper (Shown when Supabase is not yet connected) -->
-                <div id="demo-login-helper" class="pt-2 border-t border-slate-100 text-center">
+                <!-- Quick Demo Login Helper (Hidden automatically when Supabase is connected) -->
+                <div id="demo-login-helper" class="hidden pt-2 border-t border-slate-100 text-center">
                     <p class="text-xs text-slate-400 mb-2">Testing before connecting Supabase?</p>
                     <button type="button" onclick="fillAndLoginDemo()"
                         class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-xs transition flex items-center justify-center gap-2">
@@ -162,11 +162,11 @@
                     <div>
                         <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight text-white">Merit Document Clearance</h1>
                         <div class="flex items-center gap-2 text-[11px] text-slate-400">
-                            <span id="nav-connection-status" class="inline-flex items-center gap-1 text-amber-400">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode
+                            <span id="nav-connection-status" class="inline-flex items-center gap-1 text-emerald-400">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Cloud Synced
                             </span>
                             <span>•</span>
-                            <span id="nav-admin-email" class="truncate max-w-[140px] sm:max-w-xs">admin@meritclearance.com</span>
+                            <span id="nav-admin-email" class="truncate max-w-[140px] sm:max-w-xs">meritdclr@gmail.com</span>
                         </div>
                     </div>
                 </div>
@@ -427,7 +427,7 @@
     </div>
 
     <!-- =====================================================================
-         MODAL 2: CONFIRM DELETE DIALOG (No native confirm())
+         MODAL 2: CONFIRM DELETE DIALOG
     ====================================================================== -->
     <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center animate-fade-in">
@@ -464,8 +464,8 @@
                     <div class="flex items-start gap-3">
                         <i class="fa-solid fa-plug-circle-check text-emerald-600 text-lg mt-0.5"></i>
                         <div>
-                            <h4 class="font-bold text-slate-900">Connect Your Supabase Project</h4>
-                            <p class="text-xs text-slate-600 mt-0.5">Paste your Project URL & Anon Key below (or hardcode them in the HTML file before uploading to GitHub).</p>
+                            <h4 class="font-bold text-slate-900">Permanent Cloud Connection Active</h4>
+                            <p class="text-xs text-slate-600 mt-0.5">Your Supabase Project URL and Anon Key are hardcoded into this portal for automatic connection on all devices.</p>
                         </div>
                     </div>
 
@@ -484,7 +484,7 @@
 
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <button type="button" onclick="disconnectSupabase()" class="text-xs text-rose-600 hover:underline font-medium">
-                            Reset to Local Demo Mode
+                            Clear Browser Override
                         </button>
                         <button type="button" onclick="saveSupabaseConfig()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             Save & Connect Cloud
@@ -495,13 +495,12 @@
                 <!-- SQL Setup Snippet -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
-                        <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Step 1: Run This SQL in Supabase SQL Editor</h4>
+                        <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Database Table & Permissions SQL</h4>
                         <button type="button" onclick="copySqlScript()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition">
                             <i class="fa-regular fa-copy"></i> Copy SQL
                         </button>
                     </div>
-                    <pre id="sql-snippet" class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-[11px] font-mono overflow-x-auto leading-relaxed select-all">-- 1. Create table for Merit Document Clearance
-create table if not exists public.clearance_tasks (
+                    <pre id="sql-snippet" class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-[11px] font-mono overflow-x-auto leading-relaxed select-all">create table if not exists public.clearance_tasks (
   id uuid default gen_random_uuid() primary key,
   company_name text not null,
   work_description text not null,
@@ -512,9 +511,11 @@ create table if not exists public.clearance_tasks (
   completed_at timestamptz
 );
 
--- 2. Enable Row Level Security (Only logged-in Admin can access)
 alter table public.clearance_tasks enable row level security;
+grant usage on schema public to authenticated;
+grant all on table public.clearance_tasks to authenticated;
 
+drop policy if exists "Admin full access" on public.clearance_tasks;
 create policy "Admin full access"
 on public.clearance_tasks
 for all
@@ -522,33 +523,22 @@ to authenticated
 using (true)
 with check (true);</pre>
                 </div>
-
-                <!-- Quick Steps -->
-                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs text-slate-600">
-                    <p class="font-bold text-slate-800">Step 2: Create Admin User & Host on GitHub</p>
-                    <ol class="list-decimal list-inside space-y-1">
-                        <li>In Supabase, go to <strong>Authentication → Users → Add User</strong> and create your Admin Email & Password.</li>
-                        <li>(Optional) Paste your URL & Key directly into <code class="bg-slate-200 px-1 rounded">DEFAULT_SUPABASE_URL</code> inside this <code class="bg-slate-200 px-1 rounded">index.html</code> file.</li>
-                        <li>Upload <code class="bg-slate-200 px-1 rounded">index.html</code> to a GitHub repository and enable <strong>Settings → Pages</strong> to access from anywhere!</li>
-                    </ol>
-                </div>
             </div>
         </div>
     </div>
 
     <!-- =====================================================================
-         APPLICATION LOGIC (Supabase + Local Fallback + Auth + CRUD)
+         APPLICATION LOGIC (Supabase + Permanent Credentials + Auth + CRUD)
     ====================================================================== -->
     <script>
         /**
          * ===================================================================
-         * OPTIONAL HARDCODED SUPABASE CREDENTIALS FOR GITHUB PAGES DEPLOYMENT
-         * Paste your Supabase Project URL and Anon Key below before uploading
-         * to GitHub so every device connects automatically without setup!
+         * PERMANENT SUPABASE CREDENTIALS FOR MERIT DOCUMENT CLEARANCE
+         * Every device (Mobile, Office PC, Laptop) connects automatically!
          * ===================================================================
          */
-        const DEFAULT_SUPABASE_URL = ""; // e.g., "https://cxyarkjpnrdrtleoxrkf.supabase.co"
-        const DEFAULT_SUPABASE_ANON_KEY = ""; // e.g., "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN4eWFya2pwbnJkcnRsZW94cmtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4ODY3ODIsImV4cCI6MjExMTQ2Mjc4Mn0.UrNrWPgMKmeIeu7Gv1_pEkFAgS1J-Alg5ipZNjcl09U"
+        const DEFAULT_SUPABASE_URL = "https://cxyarkjpnrdrtleoxrkf.supabase.co";
+        const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN4eWFya2pwbnJkcnRsZW94cmtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4ODY3ODIsImV4cCI6MjExMTQ2Mjc4Mn0.UrNrWPgMKmeIeu7Gv1_pEkFAgS1J-Alg5ipZNjcl09U";
 
         // Application State
         let supabaseClient = null;
@@ -558,7 +548,7 @@ with check (true);</pre>
         let tasks = [];
         let pendingDeleteId = null;
 
-        // Initial Realistic Sample Data for Local Demo Mode
+        // Initial Sample Data for Fallback Only
         const SAMPLE_TASKS = [
             {
                 id: 'demo-1',
@@ -569,36 +559,6 @@ with check (true);</pre>
                 status: 'pending',
                 created_at: new Date(Date.now() - 86400000 * 1).toISOString(),
                 completed_at: null
-            },
-            {
-                id: 'demo-2',
-                company_name: 'Doha Pearl Logistics Services',
-                work_description: 'Establishment Card (Computer Card) Renewal',
-                mobile_number: '+974 6641 2093',
-                notes: 'Urgent - sponsor signature done',
-                status: 'pending',
-                created_at: new Date().toISOString(),
-                completed_at: null
-            },
-            {
-                id: 'demo-3',
-                company_name: 'Gulf Horizon Engineering Co.',
-                work_description: '3x Employee QID Renewal & Labour Contract Attestation',
-                mobile_number: '+974 3389 4412',
-                notes: 'Medical completed',
-                status: 'pending',
-                created_at: new Date(Date.now() - 3600000 * 5).toISOString(),
-                completed_at: null
-            },
-            {
-                id: 'demo-4',
-                company_name: ' Lusail Star Cafe & Roastery',
-                work_description: 'Civil Defense Approval & Municipality License',
-                mobile_number: '+974 7701 9921',
-                notes: 'Delivered certificate to client',
-                status: 'finished',
-                created_at: new Date(Date.now() - 86400000 * 4).toISOString(),
-                completed_at: new Date(Date.now() - 86400000 * 1).toISOString()
             }
         ];
 
@@ -612,9 +572,9 @@ with check (true);</pre>
         });
 
         function getSupabaseCredentials() {
-            const savedUrl = localStorage.getItem('merit_sb_url') || DEFAULT_SUPABASE_URL;
-            const savedKey = localStorage.getItem('merit_sb_key') || DEFAULT_SUPABASE_ANON_KEY;
-            return { url: savedUrl.trim(), key: savedKey.trim() };
+            const url = DEFAULT_SUPABASE_URL || localStorage.getItem('merit_sb_url') || "";
+            const key = DEFAULT_SUPABASE_ANON_KEY || localStorage.getItem('merit_sb_key') || "";
+            return { url: url.trim(), key: key.trim() };
         }
 
         function initSupabaseConnection() {
@@ -695,7 +655,6 @@ with check (true);</pre>
                     showToast('Welcome back, Admin!', 'success');
                     showDashboard();
                 } else {
-                    // Local Mode Validation
                     if (email && password.length >= 4) {
                         currentUser = { email };
                         localStorage.setItem('merit_demo_admin', JSON.stringify(currentUser));
@@ -715,8 +674,8 @@ with check (true);</pre>
         }
 
         function fillAndLoginDemo() {
-            document.getElementById('login-email').value = 'admin@meritclearance.com';
-            document.getElementById('login-password').value = 'admin1234';
+            document.getElementById('login-email').value = 'meritdclr@gmail.com';
+            document.getElementById('login-password').value = 'Qatar@123456';
             document.getElementById('login-form').dispatchEvent(new Event('submit'));
         }
 
@@ -756,7 +715,7 @@ with check (true);</pre>
         }
 
         // ===================================================================
-        // DATA CRUD (Supabase Cloud + LocalStorage Seamless Sync)
+        // DATA CRUD (Supabase Cloud Sync)
         // ===================================================================
         async function fetchTasks() {
             setLoading(true);
@@ -1203,7 +1162,7 @@ with check (true);</pre>
 
             initSupabaseConnection();
             closeConfigModal();
-            showToast('Supabase keys saved! Please sign in with your Admin Email.', 'success');
+            showToast('Supabase keys saved!', 'success');
             await checkAuthState();
         }
 
@@ -1212,7 +1171,7 @@ with check (true);</pre>
             localStorage.removeItem('merit_sb_key');
             initSupabaseConnection();
             closeConfigModal();
-            showToast('Switched back to Local Demo Mode', 'info');
+            showToast('Browser override cleared (using hardcoded cloud keys)', 'info');
             await checkAuthState();
         }
 

@@ -256,7 +256,7 @@
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                             <i class="fa-solid fa-magnifying-glass text-xs"></i>
                         </span>
-                        <input type="text" id="search-input" oninput="renderTasks()" placeholder="Search company, work, mobile..."
+                        <input type="text" id="search-input" oninput="renderTasks()" placeholder="Search company, work, mobile, note..."
                             class="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                         <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
                             <i class="fa-solid fa-xmark text-xs"></i>
@@ -420,6 +420,70 @@
                         class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center gap-2">
                         <i class="fa-solid fa-check"></i>
                         <span>Save Client Work</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 1B: FINISH WORK COMMENT MODAL
+    ====================================================================== -->
+    <div id="finish-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 animate-fade-in">
+            <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h3 class="font-bold text-base">Mark Work as Finished</h3>
+                </div>
+                <button onclick="closeFinishModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="finish-form" onsubmit="handleConfirmFinish(event)" class="p-6 space-y-4">
+                <input type="hidden" id="finish-task-id">
+
+                <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3.5 text-xs">
+                    <div id="finish-company-name" class="font-bold text-slate-900 text-sm"></div>
+                    <div id="finish-work-desc" class="text-slate-600 mt-0.5"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Completion Comment / Remarks <span class="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <textarea id="finish-comment-input" rows="3" placeholder="e.g. It is done by Mr. xyz, or it's done on 26/11/2026"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"></textarea>
+
+                    <!-- Quick Comment Chips -->
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="insertFinishTemplate('by-person')"
+                            class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-medium transition">
+                            + Done by Mr. ...
+                        </button>
+                        <button type="button" onclick="insertFinishTemplate('today-date')"
+                            class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-medium transition">
+                            + Done on Today's Date
+                        </button>
+                        <button type="button" onclick="insertFinishTemplate('sample-26')"
+                            class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-medium transition">
+                            + Done on 26/11/2026
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeFinishModal()"
+                        class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" id="confirm-finish-btn"
+                        class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center gap-2">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Complete & Move to Finish</span>
                     </button>
                 </div>
             </form>
@@ -826,13 +890,80 @@ with check (true);</pre>
             }
         }
 
-        async function toggleTaskStatus(id, newStatus) {
+        // Open Finish Modal with Comment Box
+        function openFinishModal(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            document.getElementById('finish-task-id').value = task.id;
+            document.getElementById('finish-company-name').textContent = task.company_name;
+            document.getElementById('finish-work-desc').textContent = task.work_description;
+            document.getElementById('finish-comment-input').value = task.notes || '';
+            document.getElementById('finish-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('finish-comment-input').focus(), 100);
+        }
+
+        function closeFinishModal() {
+            document.getElementById('finish-modal').classList.add('hidden');
+        }
+
+        function insertFinishTemplate(type) {
+            const input = document.getElementById('finish-comment-input');
+            const now = new Date();
+            const dd = String(now.getDate()).padStart(2, '0');
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const yyyy = now.getFullYear();
+            const todayFormatted = `${dd}/${mm}/${yyyy}`;
+
+            let snippet = '';
+            if (type === 'by-person') snippet = 'It is done by Mr. ';
+            else if (type === 'today-date') snippet = `It is done on ${todayFormatted}`;
+            else if (type === 'sample-26') snippet = 'It is done on 26/11/2026';
+
+            const current = input.value.trim();
+            if (!current) {
+                input.value = snippet;
+            } else if (!current.includes(snippet)) {
+                input.value = `${current} • ${snippet}`;
+            }
+            input.focus();
+        }
+
+        async function handleConfirmFinish(e) {
+            e.preventDefault();
+            const id = document.getElementById('finish-task-id').value;
+            const comment = document.getElementById('finish-comment-input').value.trim();
+            const confirmBtn = document.getElementById('confirm-finish-btn');
+
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Saving...</span>`;
+
+            try {
+                await applyStatusChange(id, 'finished', comment);
+                closeFinishModal();
+                showToast('Marked as Finish Work with comment!', 'success');
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = `<i class="fa-solid fa-check-double"></i> <span>Complete & Move to Finish</span>`;
+            }
+        }
+
+        async function reopenTaskToPending(id) {
+            await applyStatusChange(id, 'pending', null);
+            showToast('Moved back to Pending Work', 'info');
+        }
+
+        async function applyStatusChange(id, newStatus, commentText) {
             const completed_at = newStatus === 'finished' ? new Date().toISOString() : null;
             try {
                 if (isCloudMode && supabaseClient) {
+                    const payload = { status: newStatus, completed_at };
+                    if (newStatus === 'finished' && commentText !== null) {
+                        payload.notes = commentText || null;
+                    }
                     const { error } = await supabaseClient
                         .from('clearance_tasks')
-                        .update({ status: newStatus, completed_at })
+                        .update(payload)
                         .eq('id', id);
                     if (error) throw error;
                     await fetchTasks();
@@ -841,15 +972,13 @@ with check (true);</pre>
                     if (idx !== -1) {
                         tasks[idx].status = newStatus;
                         tasks[idx].completed_at = completed_at;
+                        if (newStatus === 'finished' && commentText !== null) {
+                            tasks[idx].notes = commentText || null;
+                        }
                         localStorage.setItem('merit_demo_tasks', JSON.stringify(tasks));
                         updateStatsAndBadges();
                         renderTasks();
                     }
-                }
-                if (newStatus === 'finished') {
-                    showToast('Marked as Finish Work!', 'success');
-                } else {
-                    showToast('Moved back to Pending Work', 'info');
                 }
             } catch (err) {
                 showToast('Status update failed: ' + err.message, 'error');
@@ -989,7 +1118,11 @@ with check (true);</pre>
                     <td class="py-4 px-6 font-mono text-xs text-slate-400">${index + 1}</td>
                     <td class="py-4 px-6">
                         <div class="font-bold text-slate-900">${escapeHtml(task.company_name)}</div>
-                        ${task.notes ? `<div class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-note-sticky mr-1 text-slate-400"></i>${escapeHtml(task.notes)}</div>` : ''}
+                        ${task.notes ? `
+                        <div class="text-xs mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md ${activeTab === 'finished' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70 font-medium' : 'text-slate-500 bg-slate-100'}">
+                            <i class="${activeTab === 'finished' ? 'fa-solid fa-comment-check text-emerald-600' : 'fa-regular fa-note-sticky text-slate-400'}"></i>
+                            <span>${escapeHtml(task.notes)}</span>
+                        </div>` : ''}
                     </td>
                     <td class="py-4 px-6">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold ${activeTab === 'pending' ? 'bg-amber-50 text-amber-800 border border-amber-200/70' : 'bg-emerald-50 text-emerald-800 border border-emerald-200/70'}">
@@ -1020,12 +1153,12 @@ with check (true);</pre>
                     <td class="py-4 px-6 text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-2">
                             ${activeTab === 'pending' ? `
-                                <button onclick="toggleTaskStatus('${task.id}', 'finished')"
+                                <button onclick="openFinishModal('${task.id}')"
                                     class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition inline-flex items-center gap-1.5">
                                     <i class="fa-solid fa-check"></i> Finish
                                 </button>
                             ` : `
-                                <button onclick="toggleTaskStatus('${task.id}', 'pending')"
+                                <button onclick="reopenTaskToPending('${task.id}')"
                                     class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold transition inline-flex items-center gap-1.5">
                                     <i class="fa-solid fa-rotate-left"></i> Reopen
                                 </button>
@@ -1067,7 +1200,10 @@ with check (true);</pre>
                             <i class="fa-solid fa-file-lines ${activeTab === 'pending' ? 'text-amber-500' : 'text-emerald-600'}"></i>
                             <span>${escapeHtml(task.work_description)}</span>
                         </div>
-                        ${task.notes ? `<p class="text-xs text-slate-500 pl-5">${escapeHtml(task.notes)}</p>` : ''}
+                        ${task.notes ? `
+                        <p class="text-xs ${activeTab === 'finished' ? 'text-emerald-800 font-medium bg-emerald-50/80 px-2.5 py-1 rounded-lg border border-emerald-200/60 mt-1.5' : 'text-slate-500 pl-5'}">
+                            <i class="${activeTab === 'finished' ? 'fa-solid fa-comment-check text-emerald-600 mr-1' : ''}"></i>${escapeHtml(task.notes)}
+                        </p>` : ''}
                     </div>
 
                     <div class="flex items-center justify-between gap-2 pt-1">
@@ -1083,12 +1219,12 @@ with check (true);</pre>
                         </div>
 
                         ${activeTab === 'pending' ? `
-                            <button onclick="toggleTaskStatus('${task.id}', 'finished')"
+                            <button onclick="openFinishModal('${task.id}')"
                                 class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5">
                                 <i class="fa-solid fa-check"></i> Mark Finish
                             </button>
                         ` : `
-                            <button onclick="toggleTaskStatus('${task.id}', 'pending')"
+                            <button onclick="reopenTaskToPending('${task.id}')"
                                 class="px-3.5 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-semibold flex items-center gap-1.5">
                                 <i class="fa-solid fa-rotate-left"></i> Move Pending
                             </button>
